@@ -25,11 +25,13 @@ from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions
 
 default_tools_enabled = ",".join([
     "faq_fulltext_search",
+    "get_link_to_faq",
     "get_ticket_details",
     "get_articles",
     "ticket_fulltext_search",
     "unlink_ticket_from_ticket",
     "find_similar_tickets",
+    "get_link_to_ticket",
     "link_ticket_to_ticket",
     "move_ticket_to_queue",
     "update_generated_response"
@@ -114,7 +116,8 @@ def fence(output: str) -> str:
 instructions = """Tools for OTOBO, a service management system, in which agents handle requests of customers.
 Its data:
 - Ticket: a request, with queue (team or topic), state, priority, owner and responsible agent, customer, customer user and dynamic fields.
-  Tools take the ticket ID, not the longer ticket number shown to users.
+  Tools take the ticket ID, not the longer ticket number.
+  Toward the user always name the ticket number, never the ticket ID.
 - Article: a message of a ticket, from the customer user, an agent or the system, visible to the customer or internal.
 - Customer: an organisational unit, eg a company or a department of one, identified by its customer ID.
 - Customer user: a person of a customer, requesting tickets.

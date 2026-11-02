@@ -19,8 +19,11 @@ It exposes parts of the OTOBO webservices to an LLM as part of the [otobo-ai-ser
 |find_similar_tickets                | find similar tickets in vector DB                   |
 |link_ticket_to_ticket               | link a ticket to another ticket in OTOBO            |
 |unlink_ticket_from_ticket           | remove a link from a ticket to another ticket       |
+|get_link_to_ticket                  | retrieve URL that links to a ticket in OTOBO        |
+|get_link_to_faq                     | retrieve URL that links to a FAQ item in OTOBO      |
 
-All tools need a valid OTOBO SessionID (sid).
+All tools - except for the last two link generation tools - need a valid
+OTOBO SessionID (sid).
 When the chat is invoked from OTOBO,
 this sid will be passed.
 
