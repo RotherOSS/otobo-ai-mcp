@@ -55,7 +55,8 @@ def request(method: str, operation: str, payload: dict, sid: str = None, bearer:
         err = data["Error"]
         raise APIError(f"{err.get('ErrorCode', '?')}: {err.get('ErrorMessage', '?')}")
 
-    return data
+    # OTOBO returns an empty result as an empty list
+    return data or {}
 
 
 def get_operation(operation: str, payload: dict, sid: str = None, bearer: str = None) -> dict:
