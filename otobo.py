@@ -468,11 +468,10 @@ def filter_ticket(ticket: dict, include_articles: bool = True) -> tuple[str, str
         if isinstance(linked, dict):
             linked = [ linked ]
         # like the OTOBO setting LinkObject::IgnoreLinkedTicketStateTypes, eg the empty tickets merged into this one
-        linked = [ link for link in linked if link.get("ticket", {}).get("state") not in settings.ignored_linked_ticket_states ]
+        linked = [ link for link in linked if (link.get("ticket") or {}).get("state") not in settings.ignored_linked_ticket_states ]
         for link in linked:
-            if link.get("ticket") is not None:
-                id = link["ticket"]["ticket_id"]
-                link["ticket"]["url"] = settings.ticket_url(id)
+            if link.get("ticket") and link["ticket"].get("ticket_id"):
+                link["ticket"]["url"] = settings.ticket_url(link["ticket"]["ticket_id"])
         # OTOBO returns the links in random order, which would break the result_hash of chunked output
         out["linked"] = sorted(linked, key=lambda link: json.dumps(link, sort_keys=True))
 
