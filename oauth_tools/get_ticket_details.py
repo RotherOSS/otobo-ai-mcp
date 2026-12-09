@@ -16,22 +16,22 @@ from mcp.server.auth.middleware.auth_context import get_access_token
         "openWorldHint"   : False,
     }
 )
-def get_ticket_details(ticket_id: int, include_articles: bool = True) -> tuple[str, str | None]:
+def get_ticket_details(ticket_id: int) -> tuple[str, str | None]:
 
     """
-    Returns an OTOBO ticket with its dynamic fields, linked tickets and FAQ items,
-    and optionally its articles, each with their url.
-    If the ticket is too long, article_list lists the articles without content,
-    read them with get_articles.
+    Returns an overview of an OTOBO ticket: the ticket with its dynamic fields, linked tickets and FAQ items, each with their url,
+    and article_list, which lists its articles with a preview of their content.
+    get_articles returns the content of the articles.
     """
 
     raw = domain.get_ticket_details.do_get_ticket(
         ticket_id,
-        all_articles = include_articles,
+        all_articles = True,
+        article_body = "Preview",
         bearer       = get_access_token().token
     )
 
     if not raw:
         raise ToolError(f"Ticket {ticket_id} not found")
 
-    return otobo.filter_ticket(raw, include_articles)
+    return otobo.filter_ticket(raw)

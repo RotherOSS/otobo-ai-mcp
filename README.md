@@ -12,9 +12,12 @@ It exposes parts of the OTOBO webservices to an LLM as part of the [otobo-ai-ser
 |------------------------------------|-----------------------------------------------------|
 |ticket_fulltext_search              | does a fulltext search in ES for tickets            |
 |faq_fulltext_search                 | does a fulltext search in ES for FAQs               |
-|get_ticket_details                  | retrieve ticket detail data including articles and links |
-|get_articles                        | retrieve selected articles of a ticket too long for get_ticket_details |
+|ticket_attribute_search             | searches tickets by attributes like queue, state or customer |
+|get_ticket_details                  | retrieve an overview of a ticket: ticket data, links and a list of its articles |
+|get_articles                        | retrieve selected articles of a ticket |
 |move_ticket_to_queue                | move ticket to another queue                        |
+|update_ticket                       | update state, priority, lock, pending time and dynamic fields of a ticket, add a note or reply |
+|create_ticket                       | create a ticket with a first article (not enabled by default) |
 |update_generated_response           | update the AI generated response for an article of a ticket in OTOBO |
 |find_similar_tickets                | find similar tickets in vector DB                   |
 |link_ticket_to_ticket               | link a ticket to another ticket in OTOBO            |
@@ -61,9 +64,11 @@ Adjust it to the OTOBO setting `LinkObject::IgnoreLinkedTicketStateTypes`, which
 ## Chunked Output
 
 Tickets may be arbitrarily long, while the context of the LLM is limited.
-Therefore `get_ticket_details` returns the articles in full only if the ticket fits `OTOBO_MCP_MAX_TOKENS`.
-Otherwise it returns an `article_list` without the content of the articles,
+Therefore `get_ticket_details` returns an overview of the ticket:
+an `article_list` with a preview of the content of each article,
 followed by a hint to read the articles needed with `get_articles`.
+`get_articles` returns the articles without quotes and signature,
+or with `full=True` the original text.
 `get_articles` returns the requested articles as long as they fit `OTOBO_MCP_MAX_TOKENS`
 and names the ones left out in a hint,
 so the LLM need not sum up their sizes.

@@ -29,6 +29,7 @@ default_tools_enabled = ",".join([
     "get_ticket_details",
     "get_articles",
     "ticket_fulltext_search",
+    "ticket_attribute_search",
     "unlink_ticket_from_ticket",
     "find_similar_tickets",
     "get_link_to_ticket",
@@ -340,9 +341,10 @@ def paginated(fn):
 
 # Write tools are not paginated, as repeating their call would repeat the change.
 # They get the MCP context to ask the user for confirmation.
-# The confirmation is a message template filled with the arguments of the call.
+# The confirmation is a message template filled with the arguments of the call,
+# or a function of the arguments returning the message.
 
-def confirmed(fn, confirmation: str):
+def confirmed(fn, confirmation):
 
     signature = inspect.signature(fn)
 
@@ -350,7 +352,8 @@ def confirmed(fn, confirmation: str):
     async def wrapper(*fn_args, ctx: Context, **fn_kwargs):
         arguments = signature.bind(*fn_args, **fn_kwargs)
         arguments.apply_defaults()
-        await confirm(ctx, confirmation.format(**arguments.arguments))
+        message = confirmation(**arguments.arguments) if callable(confirmation) else confirmation.format(**arguments.arguments)
+        await confirm(ctx, message)
         response = fence(run(fn, *fn_args, **fn_kwargs))
         log.debug("tool %s output: %s", fn.__name__, response)
         return response
@@ -398,12 +401,12 @@ def fetch_articles(ticket: dict) -> list[dict]:
     return articles
 
 
-# A ticket longer than OTOBO_MCP_MAX_TOKENS lists its articles without their content,
-# which get_articles returns, so the ticket does not exceed the context of the LLM.
+# get_ticket_details lists the articles with a preview of their content,
+# get_articles returns the articles needed, so the ticket does not exceed the context of the LLM.
 
 # The list is a table of columns and rows, saving the repetition of the field names per article.
 
-article_list_columns = ("article_id", "created", "from", "subject", "sender_type", "body_tokens")
+article_list_columns = ("article_id", "created", "from", "subject", "sender_type", "body_tokens", "preview")
 article_list_subject_length = 60
 
 # reply and forward prefixes like Re:, AW:, Fwd: and ticket numbers like [Ticket#2025032810000332]
@@ -418,7 +421,8 @@ def article_list(articles: list[dict]) -> dict:
             article.get("from"),
             subject_prefixes.sub("", article.get("subject") or "")[:article_list_subject_length],
             article.get("sender_type"),
-            len(article.get("body") or "") // settings.chars_per_token,
+            int(article.get("body_length") or 0) // settings.chars_per_token,
+            article.get("preview"),
         ]
 
     return { "columns": article_list_columns, "rows": [ row(article) for article in articles ] }
@@ -457,7 +461,7 @@ def select_articles(ticket: dict, article_ids: list[int]) -> tuple[str, str | No
     return output, hint
 
 
-def filter_ticket(ticket: dict, include_articles: bool = True) -> tuple[str, str | None]:
+def filter_ticket(ticket: dict) -> tuple[str, str | None]:
 
     out = ticket
 
@@ -475,23 +479,15 @@ def filter_ticket(ticket: dict, include_articles: bool = True) -> tuple[str, str
         # OTOBO returns the links in random order, which would break the result_hash of chunked output
         out["linked"] = sorted(linked, key=lambda link: json.dumps(link, sort_keys=True))
 
-    if not include_articles:
-        out.pop("article", None)
-        return json.dumps(out, sort_keys=True), None
-
-    articles = fetch_articles(ticket)
-    out["article"] = articles
-    output = json.dumps(out, sort_keys=True)
-    if fits_max_tokens(output):
-        return output, None
-
-    del out["article"]
-    out["article_list"] = article_list(articles)
+    out["article_list"] = article_list(fetch_articles(ticket))
+    out.pop("article", None)
     hint = (
-        "The ticket is too long to return in full, so article_list lists its articles without content.\n"
-        "1. Pick the articles you need from article_list: usually the first article of the customer (the request) "
-        "and the latest ones (the current state). Skip system notifications.\n"
-        f"2. Call get_articles(ticket_id={ticket['ticket_id']}, article_ids=[...]) with their IDs.\n"
+        "article_list lists the articles of the ticket with a preview of their content.\n"
+        "1. Pick the articles you need by their preview: usually the request of the customer "
+        "and the latest ones (the current state). Skip system notifications "
+        "and articles whose preview already holds their whole content, as body_tokens shows.\n"
+        f"2. Call get_articles(ticket_id={ticket['ticket_id']}, article_ids=[...]) with their IDs. "
+        "It leaves out quotes and signatures, pass full=True only if you need them.\n"
         "3. If not all articles fit, get_articles names the ones left out. Fetch them only if you still need them."
     )
 
