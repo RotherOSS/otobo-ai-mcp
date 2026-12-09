@@ -15,7 +15,7 @@ def masked_sid(text: str, sid: str = None) -> str:
     return text.replace(sid, "***") if sid else text
 
 
-# GET and DELETE send the payload as URL parameters, PUT as JSON body.
+# GET and DELETE send the payload as URL parameters, POST and PUT as JSON body.
 
 def request(method: str, operation: str, payload: dict, sid: str = None, bearer: str = None) -> dict:
 
@@ -64,6 +64,10 @@ def request(method: str, operation: str, payload: dict, sid: str = None, bearer:
 
 def get_operation(operation: str, payload: dict, sid: str = None, bearer: str = None) -> dict:
     return request("GET", operation, payload, sid=sid, bearer=bearer)
+
+
+def post_operation(operation: str, payload: dict, sid: str = None, bearer: str = None) -> dict:
+    return request("POST", operation, payload, sid=sid, bearer=bearer)
 
 
 def put_operation(operation: str, payload: dict, sid: str = None, bearer: str = None) -> dict:
