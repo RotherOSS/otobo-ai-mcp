@@ -50,7 +50,10 @@ def request(method: str, operation: str, payload: dict, sid: str = None, bearer:
     if resp.status_code != 200:
         raise APIError(f"HTTP {resp.status_code}: {resp.reason} - {resp.text[:300]}")
 
-    data = resp.json()
+    try:
+        data = resp.json()
+    except ValueError as e:
+        raise APIError(f"Invalid JSON response: {resp.text[:300]}") from e
     if isinstance(data, dict) and data.get("Error"):
         err = data["Error"]
         raise APIError(f"{err.get('ErrorCode', '?')}: {err.get('ErrorMessage', '?')}")
