@@ -29,6 +29,7 @@ default_tools_enabled = ",".join([
     "get_ticket_details",
     "get_articles",
     "ticket_fulltext_search",
+    "ticket_attribute_search",
     "unlink_ticket_from_ticket",
     "find_similar_tickets",
     "get_link_to_ticket",

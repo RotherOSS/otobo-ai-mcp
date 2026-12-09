@@ -12,6 +12,7 @@ It exposes parts of the OTOBO webservices to an LLM as part of the [otobo-ai-ser
 |------------------------------------|-----------------------------------------------------|
 |ticket_fulltext_search              | does a fulltext search in ES for tickets            |
 |faq_fulltext_search                 | does a fulltext search in ES for FAQs               |
+|ticket_attribute_search             | searches tickets by attributes like queue, state or customer |
 |get_ticket_details                  | retrieve an overview of a ticket: ticket data, links and a list of its articles |
 |get_articles                        | retrieve selected articles of a ticket |
 |move_ticket_to_queue                | move ticket to another queue                        |
