@@ -16,6 +16,7 @@ It exposes parts of the OTOBO webservices to an LLM as part of the [otobo-ai-ser
 |get_ticket_details                  | retrieve an overview of a ticket: ticket data, links and a list of its articles |
 |get_articles                        | retrieve selected articles of a ticket |
 |move_ticket_to_queue                | move ticket to another queue                        |
+|update_ticket                       | update state, priority, lock, pending time and dynamic fields of a ticket, add a note or reply |
 |create_ticket                       | create a ticket with a first article (not enabled by default) |
 |update_generated_response           | update the AI generated response for an article of a ticket in OTOBO |
 |find_similar_tickets                | find similar tickets in vector DB                   |

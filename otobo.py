@@ -341,9 +341,10 @@ def paginated(fn):
 
 # Write tools are not paginated, as repeating their call would repeat the change.
 # They get the MCP context to ask the user for confirmation.
-# The confirmation is a message template filled with the arguments of the call.
+# The confirmation is a message template filled with the arguments of the call,
+# or a function of the arguments returning the message.
 
-def confirmed(fn, confirmation: str):
+def confirmed(fn, confirmation):
 
     signature = inspect.signature(fn)
 
@@ -351,7 +352,8 @@ def confirmed(fn, confirmation: str):
     async def wrapper(*fn_args, ctx: Context, **fn_kwargs):
         arguments = signature.bind(*fn_args, **fn_kwargs)
         arguments.apply_defaults()
-        await confirm(ctx, confirmation.format(**arguments.arguments))
+        message = confirmation(**arguments.arguments) if callable(confirmation) else confirmation.format(**arguments.arguments)
+        await confirm(ctx, message)
         response = fence(run(fn, *fn_args, **fn_kwargs))
         log.debug("tool %s output: %s", fn.__name__, response)
         return response
