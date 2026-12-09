@@ -45,7 +45,7 @@ async def run(SessionID):
             print(f"Available tools: {[t.name for t in tools.tools]}")
 
             # Call a tool (add tool from fastmcp_quickstart)
-            result = await session.call_tool("get_ticket_details", arguments={"ticket_id": 2, "include_articles": True, "otobo_sid" : SessionID })
+            result = await session.call_tool("get_ticket_details", arguments={"ticket_id": 2, "otobo_sid" : SessionID })
             result_unstructured = result.content[0]
             if isinstance(result_unstructured, types.TextContent):
                 print(f"Tool result: {result_unstructured.text}")

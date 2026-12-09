@@ -14,17 +14,18 @@ import domain.get_ticket_details
         "openWorldHint"   : False,
     }
 )
-def get_articles(otobo_sid: str, ticket_id: int, article_ids: list[int]) -> tuple[str, str | None]:
+def get_articles(otobo_sid: str, ticket_id: int, article_ids: list[int], full: bool = False) -> tuple[str, str | None]:
 
     """
     Returns the content and url of the given articles of an OTOBO ticket.
     Use the article IDs of the article_list of get_ticket_details.
+    By default the content is without quotes and signature, full=True returns the original text.
 
     Args:
         otobo_sid: OTOBO session ID
     """
 
-    raw = domain.get_ticket_details.do_get_ticket(ticket_id, all_articles=True, sid=otobo_sid)
+    raw = domain.get_ticket_details.do_get_ticket(ticket_id, all_articles=True, article_ids=article_ids, article_body="Full" if full else "Reduced", sid=otobo_sid)
 
     if not raw:
         raise ToolError(f"Ticket {ticket_id} not found")
